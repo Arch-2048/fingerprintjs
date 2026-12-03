@@ -1,1 +1,42 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My FingerprintJS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      background: #101827;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+      padding: 40px 15px;
+    }
+    h1 { color: #55c7ff; }
+    #result {
+      overflow-wrap: anywhere;
+      padding: 15px;
+      background: #243247;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>FingerprintJS</h1>
+  <p>Your browser fingerprint:</p>
+  <p id="result">Loading...</p>
+
+  <script type="module">
+    import FingerprintJS from
+      'https://openfpcdn.io/fingerprintjs/v5';
+
+    const fp = await FingerprintJS.load();
+    const result = await fp.get();
+
+    document.getElementById('result').textContent =
+      result.visitorId;
+  </script>
+</body>
+</html>
+
+
