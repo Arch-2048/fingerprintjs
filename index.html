@@ -1,42 +1,252 @@
 
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My FingerprintJS</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body {
-      background: #101827;
-      color: white;
-      font-family: Arial;
-      text-align: center;
-      padding: 40px 15px;
-    }
-    h1 { color: #55c7ff; }
-    #result {
-      overflow-wrap: anywhere;
-      padding: 15px;
-      background: #243247;
-      border-radius: 10px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser Intelligence</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 25px 16px;
+  background: #0b1020;
+  color: #eaf0ff;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+header {
+  text-align: center;
+  padding: 25px 10px;
+}
+h1 {
+  color: #58c7ff;
+  font-size: 30px;
+}
+.subtitle {
+  color: #94a3b8;
+}
+.status {
+  color: #42df9b;
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: #172239;
+  border: 1px solid #293954;
+  border-radius: 13px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.card h3 {
+  color: #60c5ff;
+  font-size: 14px;
+  margin-top: 0;
+}
+.value {
+  font-size: 17px;
+  font-weight: bold;
+}
+.fingerprint {
+  margin-bottom: 20px;
+}
+.fingerprint .value {
+  color: #62d5ff;
+  font-size: 14px;
+}
+button {
+  background: #168bd1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  margin: 8px 5px;
+  font-size: 14px;
+}
+button:active {
+  opacity: .7;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #b8c7dd;
+}
+footer {
+  text-align: center;
+  color: #718096;
+  font-size: 12px;
+  padding: 30px 5px;
+}
+</style>
 </head>
+
 <body>
-  <h1>FingerprintJS</h1>
-  <p>Your browser fingerprint:</p>
-  <p id="result">Loading...</p>
+<div class="container">
 
-  <script type="module">
-    import FingerprintJS from
-      'https://openfpcdn.io/fingerprintjs/v5';
+<header>
+<h1>Browser Intelligence</h1>
+<p class="subtitle">Browser & Device Information Dashboard</p>
+<p class="status" id="status">● Initializing...</p>
+</header>
 
-    const fp = await FingerprintJS.load();
-    const result = await fp.get();
+<div class="card fingerprint">
+<h3>YOUR BROWSER FINGERPRINT</h3>
+<div class="value" id="fingerprint">Generating...</div>
+<button onclick="copyFingerprint()">Copy ID</button>
+</div>
 
-    document.getElementById('result').textContent =
-      result.visitorId;
-  </script>
+<div class="grid">
+
+<div class="card">
+<h3>🌐 Browser</h3>
+<div class="value" id="browser">Loading...</div>
+</div>
+
+<div class="card">
+<h3>💻 Operating System</h3>
+<div class="value" id="os">Loading...</div>
+</div>
+
+<div class="card">
+<h3>📱 Device Platform</h3>
+<div class="value" id="platform">Loading...</div>
+</div>
+
+<div class="card">
+<h3>🖥️ Screen Resolution</h3>
+<div class="value" id="screen">Loading...</div>
+</div>
+
+<div class="card">
+<h3>🕒 Timezone</h3>
+<div class="value" id="timezone">Loading...</div>
+</div>
+
+<div class="card">
+<h3>🌍 Language</h3>
+<div class="value" id="language">Loading...</div>
+</div>
+
+<div class="card">
+<h3>⚙️ CPU Cores</h3>
+<div class="value" id="cpu">Loading...</div>
+</div>
+
+<div class="card">
+<h3>👆 Touchscreen</h3>
+<div class="value" id="touch">Loading...</div>
+</div>
+
+<div class="card">
+<h3>🎨 Color Depth</h3>
+<div class="value" id="color">Loading...</div>
+</div>
+
+<div class="card">
+<h3>📐 Browser Window</h3>
+<div class="value" id="window">Loading...</div>
+</div>
+
+</div>
+
+<div class="card" style="margin-top:15px">
+<h3>Browser User Agent</h3>
+<pre id="ua">Loading...</pre>
+<button onclick="copyUA()">Copy User Agent</button>
+</div>
+
+<footer>
+Browser Intelligence Dashboard · Powered by FingerprintJS
+<br><br>
+Information is collected from your own browser.
+</footer>
+
+</div>
+
+<script type="module">
+import FingerprintJS from
+'https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.esm.js';
+
+const set = (id, value) => {
+  document.getElementById(id).textContent = value;
+};
+
+function detectBrowser(ua) {
+  if (/Edg\//.test(ua)) return "Microsoft Edge";
+  if (/SamsungBrowser/.test(ua)) return "Samsung Internet";
+  if (/OPR\//.test(ua)) return "Opera";
+  if (/Chrome\//.test(ua)) return "Google Chrome";
+  if (/Firefox\//.test(ua)) return "Mozilla Firefox";
+  if (/Safari\//.test(ua)) return "Safari";
+  return "Unknown";
+}
+
+function detectOS(ua) {
+  if (/Android/.test(ua)) return "Android";
+  if (/iPhone|iPad|iPod/.test(ua)) return "iOS";
+  if (/Windows/.test(ua)) return "Windows";
+  if (/Mac OS/.test(ua)) return "macOS";
+  if (/Linux/.test(ua)) return "Linux";
+  return "Unknown";
+}
+
+async function initialize() {
+  const ua = navigator.userAgent;
+
+  set("browser", detectBrowser(ua));
+  set("os", detectOS(ua));
+  set("platform", navigator.userAgentData?.platform ||
+      navigator.platform || "Unavailable");
+  set("screen", `${screen.width} × ${screen.height}`);
+  set("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+  set("language", navigator.language);
+  set("cpu", navigator.hardwareConcurrency || "Unavailable");
+  set("touch", navigator.maxTouchPoints > 0 ? "Supported" : "Not detected");
+  set("color", screen.colorDepth + " bit");
+  set("window", `${innerWidth} × ${innerHeight}`);
+  set("ua", ua);
+
+  try {
+    const agent = await FingerprintJS.load();
+    const result = await agent.get();
+
+    set("fingerprint", result.visitorId);
+    set("status", "● Dashboard ready");
+  } catch (error) {
+    set("fingerprint", "Fingerprint unavailable");
+    set("status", "● Some information could not load");
+  }
+}
+
+window.copyFingerprint = () => {
+  const value = document.getElementById("fingerprint").textContent;
+  if (value !== "Generating..." &&
+      value !== "Fingerprint unavailable") {
+    navigator.clipboard.writeText(value)
+      .then(() => alert("Fingerprint copied!"))
+      .catch(() => alert("Copy not supported"));
+  }
+};
+
+window.copyUA = () => {
+  navigator.clipboard.writeText(navigator.userAgent)
+    .then(() => alert("User Agent copied!"))
+    .catch(() => alert("Copy not supported"));
+};
+
+initialize();
+</script>
 </body>
 </html>
-
-
