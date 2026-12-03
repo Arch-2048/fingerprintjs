@@ -175,78 +175,82 @@ Information is collected from your own browser.
 
 </div>
 
-<script type="module">
-import FingerprintJS from
-'https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.esm.js';
 
+<script>
 const set = (id, value) => {
   document.getElementById(id).textContent = value;
 };
+
+const ua = navigator.userAgent;
 
 function detectBrowser(ua) {
   if (/Edg\//.test(ua)) return "Microsoft Edge";
   if (/SamsungBrowser/.test(ua)) return "Samsung Internet";
   if (/OPR\//.test(ua)) return "Opera";
   if (/Chrome\//.test(ua)) return "Google Chrome";
-  if (/Firefox\//.test(ua)) return "Mozilla Firefox";
+  if (/Firefox\//.test(ua)) return "Firefox";
   if (/Safari\//.test(ua)) return "Safari";
   return "Unknown";
 }
 
 function detectOS(ua) {
   if (/Android/.test(ua)) return "Android";
-  if (/iPhone|iPad|iPod/.test(ua)) return "iOS";
+  if (/iPhone|iPad/.test(ua)) return "iOS";
   if (/Windows/.test(ua)) return "Windows";
   if (/Mac OS/.test(ua)) return "macOS";
   if (/Linux/.test(ua)) return "Linux";
   return "Unknown";
 }
 
-async function initialize() {
-  const ua = navigator.userAgent;
+set("browser", detectBrowser(ua));
+set("os", detectOS(ua));
+set("platform", navigator.userAgentData?.platform || navigator.platform || "Unavailable");
+set("screen", screen.width + " × " + screen.height);
+set("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+set("language", navigator.language);
+set("cpu", navigator.hardwareConcurrency || "Unavailable");
+set("touch", navigator.maxTouchPoints > 0 ? "Supported" : "Not detected");
+set("color", screen.colorDepth + " bit");
+set("window", innerWidth + " × " + innerHeight);
+set("ua", ua);
 
-  set("browser", detectBrowser(ua));
-  set("os", detectOS(ua));
-  set("platform", navigator.userAgentData?.platform ||
-      navigator.platform || "Unavailable");
-  set("screen", `${screen.width} × ${screen.height}`);
-  set("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
-  set("language", navigator.language);
-  set("cpu", navigator.hardwareConcurrency || "Unavailable");
-  set("touch", navigator.maxTouchPoints > 0 ? "Supported" : "Not detected");
-  set("color", screen.colorDepth + " bit");
-  set("window", `${innerWidth} × ${innerHeight}`);
-  set("ua", ua);
+set("status", "● Device information loaded");
 
+(async function() {
   try {
-    const agent = await FingerprintJS.load();
+    const module = await import(
+      "https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.esm.js"
+    );
+    const agent = await module.default.load();
     const result = await agent.get();
 
     set("fingerprint", result.visitorId);
     set("status", "● Dashboard ready");
   } catch (error) {
-    set("fingerprint", "Fingerprint unavailable");
-    set("status", "● Some information could not load");
+    set("fingerprint", "Fingerprint service unavailable");
+    set("status", "● Device information loaded; fingerprint unavailable");
   }
-}
+})();
 
-window.copyFingerprint = () => {
-  const value = document.getElementById("fingerprint").textContent;
-  if (value !== "Generating..." &&
-      value !== "Fingerprint unavailable") {
-    navigator.clipboard.writeText(value)
-      .then(() => alert("Fingerprint copied!"))
-      .catch(() => alert("Copy not supported"));
+window.copyFingerprint = async function() {
+  try {
+    await navigator.clipboard.writeText(
+      document.getElementById("fingerprint").textContent
+    );
+    alert("Fingerprint copied!");
+  } catch {
+    alert("Copy unavailable");
   }
 };
 
-window.copyUA = () => {
-  navigator.clipboard.writeText(navigator.userAgent)
-    .then(() => alert("User Agent copied!"))
-    .catch(() => alert("Copy not supported"));
+window.copyUA = async function() {
+  try {
+    await navigator.clipboard.writeText(navigator.userAgent);
+    alert("User Agent copied!");
+  } catch {
+    alert("Copy unavailable");
+  }
 };
-
-initialize();
 </script>
 </body>
 </html>
